@@ -1,0 +1,87 @@
+const mongoose=require("mongoose");
+const Schema=mongoose.Schema;
+const Review=require("./review.js");
+//const listingSchema = new Schema({
+  // title: String,
+  // description: String,
+  // required:true,
+  // image: {
+  //   filename: String,
+  //   url: String,
+
+  // },
+  // price: Number,
+  // location: String,
+  // country: String,
+//});
+
+//const listingSchema = new Schema({
+  // title: String,
+  // description: String,
+  // required:true,
+  // image: {
+  //   filename: String,
+  //   url: String,
+
+  // },
+  // price: Number,
+  // location: String,
+  // country: String,
+//});
+const listingSchema = new Schema({
+  title: {
+    type: String,
+    required: true,
+  },
+     description:{
+type: String,
+required:true,
+     },
+  price: {
+    type: Number,
+    required: true,
+  },
+  image: {
+    url: String,
+    filename: String,
+    
+
+  },
+   
+
+  location: {
+    type: String,
+    required: true,
+  },
+
+  country: {
+    type: String,
+    required: true,
+  },
+  reviews:[{
+    type: Schema.Types.ObjectId,
+    ref: "Review",
+  }
+  ],
+  owner:{
+    type:Schema.Types.ObjectId,
+    ref:"User",
+  },
+  geometry: {
+    type: {
+        type: String,
+        enum: ["Point"],
+    },
+    coordinates: {
+        type: [Number],
+    },
+},
+});
+//deleing review middleware
+listingSchema.post("findOneAndDelete",async(listing)=>{
+  if(listing){
+await Review.deleteMany({_id: {$in: listing.reviews}});
+  }
+});
+const Listing =mongoose.model("Listing",listingSchema);
+module.exports=Listing;
